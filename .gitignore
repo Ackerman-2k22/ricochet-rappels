@@ -17,3 +17,8 @@ data/bronze/*
 # Sorties locales
 rapport/
 mlruns/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/.user.yml

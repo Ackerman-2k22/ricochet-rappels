@@ -38,6 +38,16 @@ pip install -e ".[dev]"
 pytest
 ```
 
+Couche silver (dbt-duckdb), depuis la racine du dépôt :
+
+```bash
+pip install -e ".[silver]"
+python -m rappels.collect.off_releases            # instantanés OFF depuis les Releases (--derniers 1 en mode léger)
+dbt build --project-dir dbt --profiles-dir dbt    # --target leger sur un portable de 8 Go
+```
+
+Les tables sont écrites dans `data/rappels.duckdb`.
+
 Test de faisabilité sur les vrais exports (téléchargés à la main, voir l'en-tête du script) :
 
 ```bash
