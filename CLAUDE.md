@@ -152,7 +152,6 @@ Pièges GitHub Actions à respecter :
   Démarré le 07/12/2026 avec la référence « toute l'usine » (voir §5 et `docs/decisions.md`) ; les listes du modèle s'y ajouteront quand il existera.
 - Le protocole est écrit dans `docs/protocole.md` **avant** de regarder les résultats. Tout écart au protocole est noté dans ce fichier, daté.
 - Brouillon du 07/12/2026 dans `docs/protocole.md`, **à valider en équipe** (points « [À décider] »). Point dur : le premier instantané OFF date du 19/11/2026, donc la règle « instantané antérieur à T » ne vaut pas pour le backtest historique ; proposition : produits créés avant T (`cree_utc`), avec une variante stricte sur `modifie_utc`.
-- Le juge vivant n'a pas commencé : aucune liste n'est publiée au 07/12/2026.
 - Tout essai est tracé dans MLflow : paramètres, métriques, version des données (date d'instantané).
 
 ## 7. Valeur et cas d'usage

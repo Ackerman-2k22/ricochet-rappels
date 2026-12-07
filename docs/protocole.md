@@ -77,9 +77,9 @@ Toutes les tables citées sont dans la couche silver (`dbt/models/silver/`).
 - Pour chaque événement, la liste « à surveiller » est publiée et horodatée par un commit ou une Release.
 - On l'évalue sur les fiches R' publiées **après** l'horodatage de la liste et au plus tard à T+30.
   L'antériorité se prouve par l'horodatage du commit, jamais par `collecte_utc` (CLAUDE.md §5).
-- **Le juge vivant n'a pas encore commencé : aucune liste n'est publiée.**
-  **[À décider]** Proposé : publier dès décembre la liste de la référence 1 (toute l'usine), puis celle du modèle
-  quand il existera. Les listes publiées avant le modèle restent évaluées comme référence.
+- **Démarré le 07/12/2026** avec la référence 1 (toute l'usine) : `data/listes/reference/AAAA-MM-JJ/<numero_fiche>.csv`,
+  publiées par `collect_rappels.yml` dans le même commit que les fiches (décision dans `docs/decisions.md`).
+  Les listes du modèle s'y ajouteront quand il existera ; celles de la référence restent évaluées comme référence.
 
 ## 7. Wording
 
