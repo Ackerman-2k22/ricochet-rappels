@@ -11,6 +11,7 @@ data/*
 !data/bronze/
 data/bronze/*
 !data/bronze/rappels/
+!data/listes/
 *.parquet
 *.csv.gz
 
