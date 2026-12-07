@@ -23,4 +23,5 @@ Non utilisés pour l'instant. Leur licence doit être vérifiée avant toute rep
 
 ## Code
 
-La licence du code n'est pas encore choisie.
+Le code est sous [licence MIT](LICENSE), © les contributeurs de Ricochet. Elle ne s'applique pas aux données :
+les données ci-dessus gardent leur propre licence, y compris quand le code les transforme.

@@ -197,7 +197,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 .
 ├── CLAUDE.md
 ├── README.md                  # présentation publique, wording « à surveiller »
-├── LICENSE                    # code ; données dérivées OFF sous ODbL (voir DATA_LICENSE.md)
+├── LICENSE                    # code sous MIT ; données dérivées OFF sous ODbL (voir DATA_LICENSE.md)
 ├── DATA_LICENSE.md
 ├── .github/workflows/
 │   ├── collect_rappels.yml
@@ -245,7 +245,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 - [ ] Pagination de l'API RappelConso V2 pour la collecte horaire (curseur sur `date_publication` ?).
 - [x] Taille réelle du Parquet hebdomadaire OFF une fois les colonnes réduites : 144 Mo (export du 19/11/2026).
 - [ ] Fiches retirées de RappelConso : les repérer (comparaison périodique avec l'API) et décider comment le modèle les traite.
-- [ ] Licence du code (fichier `LICENSE` absent pour l'instant).
+- [x] Licence du code : MIT, « Les contributeurs de Ricochet » (07/12/2026). Les données gardent leurs licences (`DATA_LICENSE.md`).
 - [ ] Grille d'évaluation de l'école : outils imposés (Spark ? cloud ?) ?
 - [ ] RAM et OS de chaque portable, pour calibrer le mode léger.
 - [ ] Entretien avec un professionnel de la qualité, pour chiffrer le coût d'un jour d'exposition.
