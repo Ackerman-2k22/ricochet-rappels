@@ -20,6 +20,8 @@ Seule la fiche officielle RappelConso fait foi.
 
 Voir [DATA_LICENSE.md](DATA_LICENSE.md). Aucune donnée personnelle n'est collectée.
 
+Le code est sous [licence MIT](LICENSE).
+
 ## Automatisations (GitHub Actions)
 
 | Workflow | Quand | Ce qu'il fait |

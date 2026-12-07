@@ -3,6 +3,7 @@ name = "rappels"
 version = "0.1.0"
 description = "Quand une usine est citée dans un rappel alimentaire, quels autres produits surveiller ?"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "duckdb>=1.1",
