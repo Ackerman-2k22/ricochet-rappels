@@ -14,7 +14,7 @@ Entrées (à télécharger avant de lancer) :
      https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz
 
 Installation :
-  pip install duckdb pandas
+  pip install -e .   (depuis la racine du dépôt, pour rappels.estampille)
 
 Lancement :
   python test_faisabilite.py --rappels rappelconso.csv \
@@ -45,25 +45,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from rappels.estampille import cles_usine, est_etrangere
+
 SEUIL = 200
 FENETRE_MIN_J, FENETRE_MAX_J = 1, 30
 
-# Estampille française : FR + code INSEE de la commune (5 caractères) + établissement (3 chiffres).
-# Métropole : FR dd.ccc.eee (dd = 2 chiffres, 2A ou 2B). DOM : FR 97d.cc.eee (« fr 974.07.018 ce »).
-SEP = r"[\s.,\-_]*"
-RE_ESTAMPILLE = re.compile(
-    rf"(?<![a-z])FR(?:ANCE)?{SEP}(?:(97\d){SEP}(\d{{2}})|(2A|2B|\d{{2}}){SEP}(\d{{3}})){SEP}(\d{{3}})(?!\d)",
-    re.IGNORECASE,
-)
-# Le même code sans « FR », seul dans le champ (« 28-177-002 ») : accepté dans RappelConso uniquement
-RE_ESTAMPILLE_SANS_FR = re.compile(
-    r"^\s*(\d{2})[\s.\-](\d{3})[\s.\-](\d{3})\s*(?:CE|UE)?\s*$", re.IGNORECASE
-)
-RE_ESTAMPILLE_ETRANGERE = re.compile(
-    r"(?<![a-z])(AT|BE|BG|CH|CY|CZ|DE|DK|EE|EL|ES|FI|GB|GR|HR|HU|IE|IT|LT|LU|LV|MT|NL|NO|PL|PT|RO|SE|SI|SK|UK)"
-    r"[\s.\-_]*[A-Z]{0,4}[\s.\-_]*\d",
-    re.IGNORECASE,
-)
 # Dans identification_produits, chaque produit s'écrit « GTIN$lot$type de date$date$… »
 RE_GTIN_IDENTIFICATION = re.compile(r"(?:^|[,|])\s*(\d{8,14})\s*\$")
 MARQUES_INCONNUES = {
@@ -83,27 +69,6 @@ MARQUES_INCONNUES = {
 
 def sans_accents(texte):
     return unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode().lower()
-
-
-def _cle(dom, commune_dom, dept, commune, etab):
-    """Clé canonique FR-DD-CCC-EEE (FR-97D-CC-EEE dans les DOM), quel que soit le découpage écrit."""
-    code = (dom + commune_dom if dom else dept.upper() + commune) + etab
-    if code.startswith("97"):
-        return f"FR-{code[:3]}-{code[3:5]}-{code[5:]}"
-    return f"FR-{code[:2]}-{code[2:5]}-{code[5:]}"
-
-
-def cles_usine(texte, sans_fr=False):
-    """Estampilles françaises d'un texte. Avec sans_fr, accepte aussi un code seul écrit sans « FR »."""
-    if not isinstance(texte, str) or not texte.strip():
-        return set()
-    cles = {_cle(*g) for g in RE_ESTAMPILLE.findall(texte)}
-    if sans_fr:
-        for partie in texte.split("|"):
-            m = RE_ESTAMPILLE_SANS_FR.match(partie)
-            if m:
-                cles.add(_cle("", "", *m.groups()))
-    return cles
 
 
 def norm_marque(texte):
@@ -225,9 +190,7 @@ def charger_rappels(chemin):
         lambda t: bool(cles_usine(t))
     )
     fiches["estampille_brute"] = est.str.strip() != ""
-    fiches["estampille_etrangere"] = ~fiches["usines"].map(bool) & est.map(
-        lambda t: bool(RE_ESTAMPILLE_ETRANGERE.search(t))
-    )
+    fiches["estampille_etrangere"] = est.map(est_etrangere)
     fiches["marques"] = fiches[cols["marque"]].map(norm_marque)
     gtins = [set() for _ in range(len(fiches))]
     for c in (cols["gtin"], cols["identification"]):
@@ -340,6 +303,8 @@ def main():
             "exemples_gtin",
         ],
     )
+    # Tri explicite : l'ordre des usines vient d'un set, qui change d'un lancement à l'autre
+    relies = relies.sort_values(["fiche", "chemin", "usine"], ignore_index=True)
     relies.to_csv(out / "rappels_relies.csv", index=False)
     connue = relies[relies["marque_rappel_connue"].astype(bool)]
     n_relies = connue["fiche"].nunique()
