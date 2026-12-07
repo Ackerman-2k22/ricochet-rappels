@@ -3,6 +3,17 @@
 Une entrée par décision, datée, la plus récente en haut. Une décision qui change est corrigée par une
 nouvelle entrée, jamais effacée.
 
+## 2026-12-07 — Démarrage du juge vivant avec la référence « toute l'usine »
+
+- **Décision** : publier dès maintenant, pour chaque nouvelle fiche alimentaire, la liste « à surveiller » de la
+  référence 1 du protocole (tous les produits d'autres marques de la même usine), sans attendre le modèle.
+- **Raison** : le juge vivant couvre décembre 2026 → mars 2027 ; chaque semaine sans liste publiée est perdue
+  pour l'évaluation de mars.
+- **Mise en œuvre** : `python -m rappels.listes`, appelé par `collect_rappels.yml` ; un CSV par fiche dans
+  `data/listes/reference/`, commité avec les fiches. L'horodatage du commit fait foi.
+- **Limite connue** : Open Food Facts ne connaît que peu de produits pour certaines usines (6 pour `FR-71-158-001`
+  au 30/11/2026). Beaucoup de listes seront courtes ou vides ; c'est une mesure en soi.
+
 ## 2026-12-07 — Faisabilité : on continue sur les rappels alimentaires
 
 - **Décision** : seuil de faisabilité atteint, le sujet est conservé. Le plan B (qualité de l'eau, PFAS) est abandonné.

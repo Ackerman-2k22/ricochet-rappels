@@ -82,6 +82,7 @@ Contrainte : 3 portables personnels, pas de serveur, 0 €. Deux modes d'exécut
   - Il écrit seulement les couples `(numero_fiche, numero_version)` absents, dans `data/bronze/rappels/date=YYYY-MM-DD/rappels_YYYYMMDDTHHMMSSZ.jsonl.gz`. La date est celle de la **collecte** (UTC) et chaque fiche porte `_collecte_utc`.
   - Le premier lancement récupère tout l'historique (19 284 fiches, 5,8 Mo compressé au 20/11/2026). Le JSONL non compressé ferait 47 Mo, d'où le gzip.
   - Les fichiers sont commités dans le dépôt. Ensuite, c'est très petit : 5 à 6 rappels par jour.
+  - Depuis le 07/12/2026, le même workflow publie, pour chaque nouvelle fiche alimentaire, la liste « à surveiller » de la référence « toute l'usine » (`python -m rappels.listes`) dans `data/listes/reference/AAAA-MM-JJ/<numero_fiche>.csv`, dans le même commit. Instantané OFF le plus récent **strictement antérieur** au jour de publication. Une fiche sans candidat reçoit une liste vide (en-tête seul). Format CSV, par exception à « Parquet partout » : ces listes doivent se lire et se vérifier directement sur GitHub.
 - `snapshot_off.yml` : **un instantané par semaine ISO** (semaine de la date d'export), avec deux tentatives par jour (`23 4,16 * * *`), parce que GitHub ne déclenche pas toujours les exécutions planifiées. Il lance `src/rappels/collect/off_snapshot.py` : DuckDB lit l'export OFF en streaming, garde **toutes les lignes** mais **uniquement les colonnes utiles**, et écrit un Parquet zstd.
   - Le fichier est daté par l'en-tête `Last-Modified` de l'export (`off_YYYY-MM-DD.parquet`, Release `off-YYYY-MM-DD`). Il est publié comme **asset de GitHub Release** (limite 2 Go par fichier).
   - Mesure du 20/11/2026 : 4 922 927 produits, 144 Mo, 35 s sur un portable.
@@ -148,6 +149,7 @@ Pièges GitHub Actions à respecter :
   2. un produit tiré au hasard dans l'usine.
 - **Métriques** : précision sur les 10 premiers (precision@10) et jours d'avance (date du rappel réel − date de l'alerte).
 - **Juge vivant** : de décembre 2026 à mars 2027, les listes publiées **avant** chaque nouveau rappel sont horodatées et figées (commit ou Release). Ce sont elles qu'on évalue en mars.
+  Démarré le 07/12/2026 avec la référence « toute l'usine » (voir §5 et `docs/decisions.md`) ; les listes du modèle s'y ajouteront quand il existera.
 - Le protocole est écrit dans `docs/protocole.md` **avant** de regarder les résultats. Tout écart au protocole est noté dans ce fichier, daté.
 - Tout essai est tracé dans MLflow : paramètres, métriques, version des données (date d'instantané).
 
@@ -221,7 +223,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 │   ├── protocole.md
 │   ├── benchmark_spark_duckdb.md
 │   └── decisions.md           # journal des décisions, daté
-└── data/                      # gitignoré sauf data/bronze/rappels/
+└── data/                      # gitignoré sauf data/bronze/rappels/ et data/listes/ (juge vivant)
 ```
 
 ## 11. Conventions de code

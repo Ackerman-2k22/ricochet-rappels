@@ -24,20 +24,32 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
 
       - name: Collecte (fenêtre glissante, dédoublonnée sur numero_fiche + numero_version)
         run: python src/rappels/collect/rappelconso.py --dossier data/bronze/rappels
 
-      - name: Commit des fiches nouvelles
+      # Juge vivant : liste « à surveiller » de la référence « toute l'usine » pour chaque nouvelle fiche
+      # (docs/protocole.md §6). L'horodatage du commit ci-dessous fait foi.
+      - name: Listes à surveiller (référence)
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # évite la limite de l'API GitHub anonyme
+        run: |
+          pip install -q -e .
+          python -m rappels.listes
+
+      - name: Commit des fiches nouvelles et des listes
         run: |
           git add data/bronze/rappels
+          if [ -d data/listes ]; then git add data/listes; fi
           if git diff --cached --quiet; then
             echo "Aucune fiche nouvelle."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "collecte: fiches RappelConso au $(date -u +%Y-%m-%dT%H:%MZ)"
+          git commit -m "collecte: fiches RappelConso et listes à surveiller au $(date -u +%Y-%m-%dT%H:%MZ)"
           for essai in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep 10

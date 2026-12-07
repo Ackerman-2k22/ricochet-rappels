@@ -2,11 +2,12 @@
 Télécharge dans data/bronze/off/ les instantanés Open Food Facts publiés en Releases du dépôt.
 
 Seuls les fichiers absents (ou de taille différente) sont téléchargés. Avec --derniers N, seuls les
-N instantanés les plus récents sont gardés en vue (mode léger). API GitHub publique, sans jeton.
+N instantanés les plus récents sont gardés en vue (mode léger). API GitHub publique : jeton facultatif (GITHUB_TOKEN).
 """
 
 import argparse
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -21,6 +22,8 @@ def instantanes():
         f"https://api.github.com/repos/{DEPOT}/releases?per_page=100",
         headers={"Accept": "application/vnd.github+json", "User-Agent": "ricochet-rappels/0.1"},
     )
+    if jeton := os.environ.get("GITHUB_TOKEN"):  # fourni dans GitHub Actions, facultatif ailleurs
+        requete.add_header("Authorization", f"Bearer {jeton}")
     with urllib.request.urlopen(requete, timeout=60) as reponse:
         releases = json.load(reponse)
     fichiers = [
