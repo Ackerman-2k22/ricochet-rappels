@@ -50,6 +50,7 @@ Points d'attention :
   - Le jeu complet n'a **pas** de colonne `gtin`. Les GTIN sont dans `identification_produits` : `GTIN$lot$type de date$date$…`, produits séparés par des virgules. Seul le premier champ est un GTIN ; les lots font souvent 8 à 10 chiffres.
   - Catégorie : filtrer sur `alimentation`. Un simple « contient aliment » garde aussi « bébés-enfants (hors alimentaire) ».
   - `marque_produit` vaut « sans marque » (ou « sans », « neutre »…) dans plus de 1 700 fiches alimentaires.
+  - Des fiches peuvent être **retirées** de RappelConso après publication : `2026-11-0149` et `2026-11-0159` ont disparu de l'API, mais la couche bronze les garde (constaté le 07/12/2026).
   - Le script de faisabilité détecte quand même les colonnes par motif et écrit ce qu'il a trouvé dans `colonnes_detectees.txt`.
 
 ## 4. Clé de jointure : l'estampille sanitaire
@@ -61,6 +62,7 @@ Une même usine s'écrit de plusieurs façons : `FR 71.158.001 CE`, `fr-71-158-0
 - Regex de référence (dans `src/rappels/estampille.py`, insensible à la casse) : `FR` ou `FRANCE`, puis `97d` + 2 chiffres (DOM) ou `dd`/`2A`/`2B` + 3 chiffres, puis 3 chiffres non suivis d'un chiffre. Séparateurs acceptés : espace, `.`, `,`, `-`, `_`. Elle lit 4 483 des 6 001 champs remplis (fiches alimentaires, 20/11/2026).
 - Forme sans `FR` (`28-177-002`, 365 fiches) : acceptée **seulement** dans `marque_salubrite` de RappelConso, et seulement si le code est seul dans le champ, sinon `pl 04.621.801` serait lu comme français. Comptée à part.
 - Non lus, volontairement : établissement sur 2 ou 4 chiffres (`fr 12.264.04`, `fr 42 165 0006`), ordre inversé (`ce 22.389.003 fr`), codes emballeur `EMB 71158`.
+- Toutes les regex de parsing sont en `re.ASCII` : sans lui, `\d` accepte les chiffres non latins, et OFF contient des saisies comme `fr-৪1-181-001-ec` (4 bengali). Trouvé par le test dbt `cle_usine_canonique` le 07/12/2026, sans effet sur les comptages de faisabilité.
 - GTIN : clé de contrôle GS1 vérifiée. Les codes à 12-13 chiffres commençant par `2`, `02` ou `04` (produits pesés en rayon) ne servent pas de clé de jointure : ils ne sont pas uniques d'un magasin à l'autre.
 - Les estampilles étrangères (`ES`, `DE`, `IT`…) sont hors périmètre de la V1. Elles sont comptées à part, pas jetées.
 - Deux chemins pour relier un rappel à une usine :
@@ -111,6 +113,18 @@ Pièges GitHub Actions à respecter :
 | Silver | estampilles normalisées, produits dédupliqués, appariement flou, tests de qualité | dbt-duckdb, Splink ; Spark **uniquement** pour normaliser l'historique OFF |
 | Gold | graphe usines ↔ produits ↔ marques ↔ rappels, features, listes « à surveiller » | DuckDB |
 | Restitution | appli de recherche par produit/usine, tableau de bord | Streamlit (front unique) |
+
+### Couche silver (dbt-duckdb, depuis le 07/12/2026)
+- Projet dans `dbt/` ; lancer depuis la racine : `dbt build --project-dir dbt --profiles-dir dbt` (`--target leger` : 1 thread, `memory_limit` 3 Go). Base : `data/rappels.duckdb`.
+- Les modèles SQL appellent les fonctions Python `cles_usine`, `gtins_rappel`, `gtin_valide` et `norm_marque`, enregistrées par le plugin `rappels.silver_udf` : aucune deuxième implémentation en SQL.
+- Tables :
+  - `silver_rappels` : une ligne par version de fiche alimentaire, avec `collecte_utc` et `jour_publication` (jour en France) ;
+  - `silver_rappels_usines` et `silver_rappels_gtins` : usines et codes-barres de chaque version ;
+  - `silver_off_produits` et `silver_off_usines` : produits OFF portant une estampille FR, **par instantané** (`date_instantane`).
+- Tests dbt : clés non nulles, version de fiche unique, produit unique par instantané, format de la clé d'usine, exemple de référence (5 marques sous `FR-71-158-001` le 01/10/2026).
+- `python -m rappels.collect.off_releases` télécharge les instantanés depuis les Releases et reprend après une coupure réseau (`--derniers N` en mode léger).
+- Sur l'instantané `off-2026-11-30` : 68 112 produits avec estampille FR, 5 257 usines ; `dbt build` complet en 19 s sur un portable.
+- Contrôle du 07/12/2026 face au rapport officiel de faisabilité : 14 218 fiches contre 14 216 (les 2 fiches retirées de l'API), 4 884 avec estampille FR contre 4 883, 375 écrites sans FR dans les deux.
 
 ### Outils écartés : ne pas les réintroduire sans décision d'équipe
 - **MinIO** : la version communautaire n'est plus distribuée ni maintenue depuis fin 2025, et son dépôt est archivé.
@@ -193,6 +207,8 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 ├── src/rappels/
 │   ├── collect/               # clients RappelConso, OFF, DGAL
 │   ├── estampille.py          # parsing et normalisation (une seule implémentation)
+│   ├── gtin.py, marques.py    # codes-barres et marques (une seule implémentation)
+│   ├── silver_udf.py          # plugin dbt-duckdb : ces fonctions appelables en SQL
 │   ├── matching/              # Splink
 │   ├── features/
 │   ├── models/
@@ -212,7 +228,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 
 - Python 3.11+, gestion des dépendances dans `pyproject.toml`. Format avec `ruff format`, lint avec `ruff check` (configuration dans `pyproject.toml`).
 - On travaille dans un venv `.venv` à la racine (gitignoré) : `python -m venv .venv`, puis `pip install -e ".[dev]"`. pytest trouve `src/` et `scripts/` grâce à `pythonpath` dans `pyproject.toml`.
-- Depuis le 07/12/2026, `scripts/test_faisabilite.py` importe `rappels.estampille` (`cles_usine`, `est_etrangere`) : il faut `pip install -e .` pour le lancer. Le parsing des GTIN et des marques est encore dans le script ; à déplacer de la même façon quand la couche silver en aura besoin.
+- Depuis le 07/12/2026, le parsing vit dans `rappels.estampille`, `rappels.gtin` et `rappels.marques`. `scripts/test_faisabilite.py` les importe (il faut `pip install -e .`) et dbt les appelle via `rappels.silver_udf`.
 - **Une seule fonction de normalisation d'estampille** (`src/rappels/estampille.py`), réutilisée partout (script, dbt via UDF ou macro, Splink). Testée avec les variantes de §4.
 - Tests avec `pytest`. Tout parsing (estampille, GTIN, dates) a des tests unitaires avec de vrais exemples tirés des données.
 - Données : Parquet partout, dates en ISO 8601 et en UTC. Les colonnes sont en `snake_case` français ou anglais, mais cohérentes au sein d'une table.
@@ -226,6 +242,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 - [x] Identifiant exact du jeu de données de l'API RappelConso V2 : `rappelconso-v2-gtin-espaces` (voir §3).
 - [ ] Pagination de l'API RappelConso V2 pour la collecte horaire (curseur sur `date_publication` ?).
 - [x] Taille réelle du Parquet hebdomadaire OFF une fois les colonnes réduites : 144 Mo (export du 19/11/2026).
+- [ ] Fiches retirées de RappelConso : les repérer (comparaison périodique avec l'API) et décider comment le modèle les traite.
 - [ ] Licence du code (fichier `LICENSE` absent pour l'instant).
 - [ ] Grille d'évaluation de l'école : outils imposés (Spark ? cloud ?) ?
 - [ ] RAM et OS de chaque portable, pour calibrer le mode léger.

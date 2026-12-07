@@ -1,0 +1,18 @@
+rappels:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/rappels.duckdb
+      threads: 4
+      plugins:
+        - module: rappels.silver_udf
+    # Portable de 8 Go : dbt build --target leger
+    leger:
+      type: duckdb
+      path: data/rappels.duckdb
+      threads: 1
+      settings:
+        memory_limit: 3GB
+      plugins:
+        - module: rappels.silver_udf

@@ -21,7 +21,15 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,silver]"
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+
+      # Couche silver côté rappels : la couche bronze RappelConso est dans le dépôt, pas besoin d'OFF
+      - name: dbt (silver rappels)
+        run: |
+          mkdir -p data
+          dbt build --project-dir dbt --profiles-dir dbt \
+            --select silver_rappels silver_rappels_usines silver_rappels_gtins \
+            --indirect-selection cautious

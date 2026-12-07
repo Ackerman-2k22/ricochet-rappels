@@ -92,3 +92,18 @@ def test_etrangeres(texte):
 )
 def test_pas_etrangeres(texte):
     assert not est_etrangere(texte)
+
+
+QUATRE_BENGALI = chr(0x09EA)  # chiffre accepté par \d sans re.ASCII
+
+
+@pytest.mark.parametrize(
+    "texte, cles",
+    [
+        # Saisies réelles d'Open Food Facts (instantané du 30/11/2026)
+        (f"fr-{QUATRE_BENGALI}9-069-001-ec", set()),
+        (f"fr-{QUATRE_BENGALI}1-181-001-ec,fr-61-181-001-ec", {"FR-61-181-001"}),
+    ],
+)
+def test_chiffres_non_latins_ignores(texte, cles):
+    assert cles_usine(texte) == cles

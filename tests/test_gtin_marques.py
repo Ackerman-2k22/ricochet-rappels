@@ -1,12 +1,8 @@
-"""Codes-barres et marques de scripts/test_faisabilite.py, sur des valeurs tirées des exports RappelConso et
+"""Codes-barres (rappels.gtin) et marques (rappels.marques), sur des valeurs tirées des exports RappelConso et
 Open Food Facts du 20 novembre 2026 (sauf mention contraire)."""
 
-from test_faisabilite import (
-    gtin_valide,
-    gtins_rappel,
-    meme_marque,
-    norm_marque,
-)
+from rappels.gtin import gtin_valide, gtins_rappel
+from rappels.marques import meme_marque, norm_marque
 
 # ---------------------------------------------------------------- codes-barres
 
@@ -36,6 +32,7 @@ def test_codes_internes_magasin_ecartes():
 
 
 def test_cle_de_controle():
+    assert not gtin_valide("303868007502" + chr(0x09E8))  # 2 bengali : refusé
     assert gtin_valide("3038680075022")  # Open Food Facts, Delpierre
     assert not gtin_valide("3038680075023")
     assert gtin_valide("20016579")  # code à 8 chiffres (Lidl) : gardé

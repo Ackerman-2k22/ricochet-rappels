@@ -9,19 +9,22 @@ Clé canonique : FR-DD-CCC-EEE, ou FR-97D-CC-EEE dans les DOM.
 
 import re
 
+# re.ASCII partout : sans lui, \d accepte aussi les chiffres non latins (« fr-81-181-001-ec » écrit
+# avec le 4 bengali, qui ressemble à un 8, existe dans Open Food Facts) et produirait des clés d'usine invalides.
+
 SEP = r"[\s.,\-_]*"
 RE_ESTAMPILLE = re.compile(
     rf"(?<![a-z])FR(?:ANCE)?{SEP}(?:(97\d){SEP}(\d{{2}})|(2A|2B|\d{{2}}){SEP}(\d{{3}})){SEP}(\d{{3}})(?!\d)",
-    re.IGNORECASE,
+    re.IGNORECASE | re.ASCII,
 )
 # Le même code sans « FR », seul dans le champ (« 28-177-002 ») : accepté dans RappelConso uniquement
 RE_ESTAMPILLE_SANS_FR = re.compile(
-    r"^\s*(\d{2})[\s.\-](\d{3})[\s.\-](\d{3})\s*(?:CE|UE)?\s*$", re.IGNORECASE
+    r"^\s*(\d{2})[\s.\-](\d{3})[\s.\-](\d{3})\s*(?:CE|UE)?\s*$", re.IGNORECASE | re.ASCII
 )
 RE_ESTAMPILLE_ETRANGERE = re.compile(
     r"(?<![a-z])(AT|BE|BG|CH|CY|CZ|DE|DK|EE|EL|ES|FI|GB|GR|HR|HU|IE|IT|LT|LU|LV|MT|NL|NO|PL|PT|RO|SE|SI|SK|UK)"
     r"[\s.\-_]*[A-Z]{0,4}[\s.\-_]*\d",
-    re.IGNORECASE,
+    re.IGNORECASE | re.ASCII,
 )
 
 
