@@ -3,6 +3,17 @@
 Une entrée par décision, datée, la plus récente en haut. Une décision qui change est corrigée par une
 nouvelle entrée, jamais effacée.
 
+## 2026-12-07 — Groupes de marques Splink dans la comparaison des marques
+
+- **Décision** : `meme_marque` considère comme une même marque deux noms regroupés par Splink
+  (`data/referentiels/marques_groupes.csv`), en plus de l'égalité et de l'inclusion.
+- **Raison** : des fautes de frappe créaient de fausses « autres marques ». Sur l'instantané du 30/11/2026,
+  674 lignes « à surveiller » et 33 fiches reliées venaient uniquement de ces fautes.
+- **Effet sur le juge vivant** : les listes de référence publiées avant la fusion de ce changement restent telles
+  quelles ; celles publiées ensuite utilisent les groupes. L'évaluation de mars distingue les deux périodes
+  par la date du commit de fusion.
+- **Contrôle** : 40 groupes tirés au hasard, 39 corrects (contrôle manuel, à revoir par l'équipe).
+
 ## 2026-12-07 — Démarrage du juge vivant avec la référence « toute l'usine »
 
 - **Décision** : publier dès maintenant, pour chaque nouvelle fiche alimentaire, la liste « à surveiller » de la

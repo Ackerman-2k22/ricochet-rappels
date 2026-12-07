@@ -17,6 +17,9 @@
   dérivée sont des bases dérivées : elles sont publiées sous **ODbL 1.0**.
   Attribution : « © les contributeurs d'Open Food Facts ».
 
+Le fichier `data/referentiels/marques_groupes.csv` (groupes de marques calculés par Splink à partir des noms de
+marques d'Open Food Facts et de RappelConso) est lui aussi une base dérivée publiée sous **ODbL 1.0**.
+
 ## Établissements agréés (DGAL)
 
 Non utilisés pour l'instant. Leur licence doit être vérifiée avant toute republication.

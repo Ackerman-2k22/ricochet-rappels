@@ -2,7 +2,7 @@
 Open Food Facts du 20 novembre 2026 (sauf mention contraire)."""
 
 from rappels.gtin import gtin_valide, gtins_rappel
-from rappels.marques import meme_marque, norm_marque
+from rappels.marques import meme_marque, mots_marques, norm_marque
 
 # ---------------------------------------------------------------- codes-barres
 
@@ -60,3 +60,18 @@ def test_meme_marque():
     # « u » est inclus dans « auchan », mais trop court pour que l'inclusion compte
     assert not meme_marque(norm_marque("u"), norm_marque("auchan"))
     assert not meme_marque(norm_marque("le gaulois"), norm_marque("corico"))
+
+
+def test_mots_marques():
+    # Mêmes clés que norm_marque ; mots sans articles pour Splink
+    assert mots_marques("L'état du Volaillier, Sans marque") == {
+        "letatduvolaillier": ["etat", "volaillier"]
+    }
+    assert mots_marques("Le Chef") == {"lechef": ["chef"]}
+
+
+def test_meme_marque_avec_groupes_splink():
+    # Paire réelle regroupée par Splink le 07/12/2026 (RappelConso / Open Food Facts)
+    groupes = {"metzgermuller": "metzgermuller", "metzgermueller": "metzgermuller"}
+    assert meme_marque({"metzgermuller"}, {"metzgermueller"}, groupes=groupes)
+    assert not meme_marque({"metzgermuller"}, {"metzgermueller"}, groupes={})

@@ -70,6 +70,11 @@ Une même usine s'écrit de plusieurs façons : `FR 71.158.001 CE`, `fr-71-158-0
   2. **GTIN** de la fiche → produit Open Food Facts → ses `emb_codes`.
   Toujours garder une colonne `chemin` (`estampille` | `gtin`) pour mesurer chaque chemin séparément.
 - Splink sert à l'appariement flou (marques mal orthographiées, produits sans code). Il ne remplace pas la clé d'estampille quand elle existe.
+  - Depuis le 07/12/2026 : `python -m rappels.matching.marques` (après `dbt build`) regroupe les 7 757 clés de marque rattachées à une usine et écrit `data/referentiels/marques_groupes.csv` (commité, ODbL). `rappels.marques.meme_marque` en tient compte partout : script de faisabilité, listes du juge vivant.
+  - Comparaisons : clé sans articles (exacte, 2 fautes si 10 lettres et plus, 1 faute, Jaro-Winkler 0,92 / 0,85), mots en commun, usines en commun. Blocage : usine partagée, 4 premières ou 4 dernières lettres. Seuil 0,8, plus regroupement systématique des clés identiques sans articles (« coop » / « lacoop »).
+  - Mesure du 07/12/2026 : 582 groupes (1 322 clés). Contrôle à la main de 40 groupes au hasard : 39 corrects. Erreurs connues : mots génériques partagés (`pasta di angelo` / `pasta di lorenzo`). Non regroupé : `etal du volailler` / `l'état du volaillier` (une faute dans chaque mot).
+  - Effet sur les listes (instantané du 30/11) : 674 lignes « à surveiller » en moins, 33 fiches qui n'étaient reliées qu'à cause d'une faute de frappe (`metzger-muller` / `Metzger Mueller`, `häagen-dazs` / `HÄÄGENE-DAZS`).
+  - À relancer après chaque nouvel instantané OFF qui apporte des marques ; la relance n'est pas encore automatisée.
 - Hors périmètre : un fournisseur d'ingrédient commun à plusieurs usines (cas Danone et lait infantile). On relie par **l'usine de fabrication** uniquement.
 
 ## 5. Architecture et environnement

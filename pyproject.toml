@@ -18,6 +18,7 @@ dev = [
 # Couche silver (dbt/)
 silver = [
     "dbt-duckdb>=1.11",
+    "splink>=5",
 ]
 
 [build-system]
