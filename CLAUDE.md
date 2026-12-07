@@ -58,7 +58,7 @@ Format français : `FR dd.ccc.eee CE`, soit département (2 chiffres, `2A`/`2B` 
 Une même usine s'écrit de plusieurs façons : `FR 71.158.001 CE`, `fr-71-158-001-ce`, `FR71158001`, `71.158.001`…
 
 - Clé canonique : `FR-DD-CCC-EEE` (exemple : `FR-71-158-001`). Dans les DOM, le département a 3 chiffres et la commune 2 : `fr 974.07.018 ce` → `FR-974-07-018`. Les 8 caractères forment toujours code INSEE de la commune + établissement ; la clé est calculée à partir d'eux, quel que soit le découpage écrit.
-- Regex de référence (dans `test_faisabilite.py`, insensible à la casse) : `FR` ou `FRANCE`, puis `97d` + 2 chiffres (DOM) ou `dd`/`2A`/`2B` + 3 chiffres, puis 3 chiffres non suivis d'un chiffre. Séparateurs acceptés : espace, `.`, `,`, `-`, `_`. Elle lit 4 483 des 6 001 champs remplis (fiches alimentaires, 20/11/2026).
+- Regex de référence (dans `src/rappels/estampille.py`, insensible à la casse) : `FR` ou `FRANCE`, puis `97d` + 2 chiffres (DOM) ou `dd`/`2A`/`2B` + 3 chiffres, puis 3 chiffres non suivis d'un chiffre. Séparateurs acceptés : espace, `.`, `,`, `-`, `_`. Elle lit 4 483 des 6 001 champs remplis (fiches alimentaires, 20/11/2026).
 - Forme sans `FR` (`28-177-002`, 365 fiches) : acceptée **seulement** dans `marque_salubrite` de RappelConso, et seulement si le code est seul dans le champ, sinon `pl 04.621.801` serait lu comme français. Comptée à part.
 - Non lus, volontairement : établissement sur 2 ou 4 chiffres (`fr 12.264.04`, `fr 42 165 0006`), ordre inversé (`ce 22.389.003 fr`), codes emballeur `EMB 71158`.
 - GTIN : clé de contrôle GS1 vérifiée. Les codes à 12-13 chiffres commençant par `2`, `02` ou `04` (produits pesés en rayon) ne servent pas de clé de jointure : ils ne sont pas uniques d'un magasin à l'autre.
@@ -212,7 +212,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 
 - Python 3.11+, gestion des dépendances dans `pyproject.toml`. Format avec `ruff format`, lint avec `ruff check` (configuration dans `pyproject.toml`).
 - On travaille dans un venv `.venv` à la racine (gitignoré) : `python -m venv .venv`, puis `pip install -e ".[dev]"`. pytest trouve `src/` et `scripts/` grâce à `pythonpath` dans `pyproject.toml`.
-- `scripts/test_faisabilite.py` contient encore sa propre normalisation d'estampille. Elle doit être déplacée dans `src/rappels/estampille.py` avant d'écrire la couche silver.
+- Depuis le 07/12/2026, `scripts/test_faisabilite.py` importe `rappels.estampille` (`cles_usine`, `est_etrangere`) : il faut `pip install -e .` pour le lancer. Le parsing des GTIN et des marques est encore dans le script ; à déplacer de la même façon quand la couche silver en aura besoin.
 - **Une seule fonction de normalisation d'estampille** (`src/rappels/estampille.py`), réutilisée partout (script, dbt via UDF ou macro, Splink). Testée avec les variantes de §4.
 - Tests avec `pytest`. Tout parsing (estampille, GTIN, dates) a des tests unitaires avec de vrais exemples tirés des données.
 - Données : Parquet partout, dates en ISO 8601 et en UTC. Les colonnes sont en `snake_case` français ou anglais, mais cohérentes au sein d'une table.
