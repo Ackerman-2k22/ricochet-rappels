@@ -13,7 +13,7 @@ fabriqués dans **la même usine** (même estampille sanitaire). On les classe d
 - Cadre : projet Data de groupe en alternance. Il doit couvrir tout le cycle : collecte → stockage → traitement → modélisation → restitution.
 - Équipe : Rowane (Data Engineer · BI), Franck (AI Engineer · MLOps), Annie (génie logiciel · management des SI).
 - Échéance : présentation la semaine du 8 mars 2027.
-- Sujet retenu le 17 novembre 2026. Plan B si le test de faisabilité échoue : qualité de l'eau du robinet (PFAS).
+- Sujet retenu le 17 novembre 2026, confirmé le 7 décembre 2026 par le test de faisabilité (voir §8). Le plan B (qualité de l'eau, PFAS) est abandonné.
 
 ### Ce qui existe déjà, et ce qui manque
 - Des applications (Raptoo, VérifConso…) répondent à « ce code-barres est-il rappelé ? ».
@@ -144,15 +144,17 @@ Pièges GitHub Actions à respecter :
 - Utilisateurs : un foyer (scan d'un produit), une cuisine collective (cantine, Ehpad, hôpital), un responsable qualité (usines de ses fournisseurs), la presse et les associations (carte des usines qui concentrent les rappels).
 - Cas réel cité : Chavegrand, été 2025 : une estampille (`FR 23.117.001`), plusieurs marques, des produits en vente jusqu'au 9 août, 21 cas de listériose dont 2 décès. On ne prétend pas que l'outil les aurait évités.
 
-## 8. Décision du 27 novembre 2026
+## 8. Décision de faisabilité (prévue le 27/11, consignée le 07/12/2026)
+
+**Décidé le 07/12/2026 : seuil atteint (3 388 rappels reliés, exécution officielle de `faisabilite.yml`), on continue. Plan B abandonné.** Détail dans `docs/decisions.md`.
 
 - `test_faisabilite.py` tourne sur les vrais exports.
 - **Seuil** : au moins **200 rappels** reliés à un produit d'une autre marque issu de la même usine → on continue. Sinon → plan B.
 - Ce seuil mesure la **faisabilité** (assez d'exemples pour entraîner et valider), **pas** le volume Big Data.
 - Plausibilité : en 2023, viande, lait et poisson faisaient 1 161 rappels sur 2 023. Il suffirait qu'environ 4 % des rappels estampillés soient reliés.
 - Sorties attendues dans `rapport/` : `rapport.json` (comptages et verdict), `rappels_relies.csv`, `extensions_30j.csv`, `colonnes_detectees.txt`.
-- Règle de comptage proposée le 20/11/2026, **à valider en équipe** : un rappel « sans marque » (2 009 fiches) ne peut pas être relié à une « autre » marque. Il est compté à part (`3_hors_verdict_…`) et n'entre pas dans le verdict.
-- Premier lancement sur les vrais exports le 20/11/2026, en local (RappelConso du 20/11, OFF du 19/11), en 49 s. C'est une **mesure, pas encore la décision** :
+- Règle de comptage adoptée le 07/12/2026 : un rappel « sans marque » (2 009 fiches) ne peut pas être relié à une « autre » marque. Il est compté à part (`3_hors_verdict_…`) et n'entre pas dans le verdict.
+- Premier lancement sur les vrais exports le 20/11/2026, en local (RappelConso du 20/11, OFF du 19/11), en 49 s. Mesure préliminaire, confirmée par l'exécution officielle du 07/12 :
   - 14 107 fiches alimentaires, dont 4 848 avec une estampille FR lue et 9 150 avec un code-barres valide.
   - **3 368** rappels reliés à un produit d'une autre marque : 3 157 par l'estampille et 1 097 par le GTIN (une fiche peut passer par les deux chemins). Pour 3 343 d'entre eux, le produit existait déjà dans OFF le jour du rappel.
   - 1 004 extensions entre 1 et 30 jours, 1 663 usines servant au moins 2 marques.
