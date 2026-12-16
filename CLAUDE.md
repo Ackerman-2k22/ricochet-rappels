@@ -109,7 +109,7 @@ Pièges GitHub Actions à respecter :
 - Pas de secret nécessaire : toutes les sources sont publiques. Ne jamais commiter de jeton.
 
 ### À la demande : nos portables
-- `docker compose up` lance Airflow (orchestration des traitements batch), MLflow (suivi des essais) et Streamlit (restitution).
+- `docker compose up` lance Airflow (orchestration des traitements batch), MLflow (suivi des essais) et Streamlit (restitution). **Airflow à confirmer** : `docs/note_orchestration.md` recommande un script d'enchaînement à la place (décision d'équipe en attente).
 - Les données lourdes sont téléchargées depuis les Releases dans `data/` (gitignoré, sauf `data/bronze/rappels/`).
 - Prévoir un mode « léger » qui tourne sur un portable de 8 Go de RAM : DuckDB avec `memory_limit`, et un échantillon d'Open Food Facts pour le développement.
 
@@ -262,4 +262,5 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 - [x] Licence du code : MIT, « Les contributeurs de Ricochet » (07/12/2026). Les données gardent leurs licences (`DATA_LICENSE.md`).
 - [x] Grille d'évaluation de l'école : il n'y en a pas, aucun outil n'est imposé (16/12/2026). Les technologies se choisissent sur nos besoins et nos ressources.
 - [ ] RAM et OS de chaque portable, pour calibrer le mode léger.
+- [ ] Orchestration à la demande : Airflow, script d'enchaînement ou orchestrateur léger ? Note du 16/12/2026 : `docs/note_orchestration.md` (recommandation : script).
 - [ ] Entretien avec un professionnel de la qualité, pour chiffrer le coût d'un jour d'exposition.
