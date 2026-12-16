@@ -50,7 +50,7 @@ Points d'attention :
   - Le jeu complet n'a **pas** de colonne `gtin`. Les GTIN sont dans `identification_produits` : `GTIN$lot$type de date$date$…`, produits séparés par des virgules. Seul le premier champ est un GTIN ; les lots font souvent 8 à 10 chiffres.
   - Catégorie : filtrer sur `alimentation`. Un simple « contient aliment » garde aussi « bébés-enfants (hors alimentaire) ».
   - `marque_produit` vaut « sans marque » (ou « sans », « neutre »…) dans plus de 1 700 fiches alimentaires.
-  - Des fiches peuvent être **retirées** de RappelConso après publication : `2026-11-0149` et `2026-11-0159` ont disparu de l'API, mais la couche bronze les garde (constaté le 07/12/2026).
+  - Des fiches peuvent être **retirées** de RappelConso après publication ; la couche bronze les garde. Au 16/12/2026 : 27 fiches retirées, dont 24 alimentaires **republiées sous un nouveau numéro** (même marque, même libellé, quelques jours plus tard : fiches des 2-4/12 republiées le 10/12) et 3 hors alimentation. Correspondances : `data/sante/republications.csv`. **Piège pour le modèle** : une republication tardive ressemble à un nouveau rappel ; elle doit être datée par la première publication (décision à inscrire au protocole).
   - Le script de faisabilité détecte quand même les colonnes par motif et écrit ce qu'il a trouvé dans `colonnes_detectees.txt`.
 
 ## 4. Clé de jointure : l'estampille sanitaire
@@ -96,6 +96,7 @@ Contrainte : 3 portables personnels, pas de serveur, 0 €. Deux modes d'exécut
   - Si une Release de la même semaine ISO a déjà son asset, le workflow s'arrête avant le téléchargement (environ 15 s). Il ne commite jamais de gros fichier dans le dépôt (limite 100 Mo par fichier, historique git qui gonfle).
 - `faisabilite.yml` : déclenchement manuel (`workflow_dispatch`). Il lance `scripts/test_faisabilite.py` sur les vrais exports et publie `rapport/` en artefact.
 - `ci.yml` : à chaque push sur `main` et à chaque PR, il lance `ruff check`, `ruff format --check` et `pytest` (Python 3.11, la version minimale).
+- `sante.yml` : deux fois par jour (`41 6,18 * * *`), `python -m rappels.sante` (bibliothèque standard seule). Indicateurs (fraîcheur de la collecte, fiches non collectées, listes manquantes, instantané de la semaine, workflows désactivés, CI de `main`, délai de collecte, part des estampilles lues), historique dans `data/sante/indicateurs.jsonl`. **Alerte** : issue « [santé] » refermée automatiquement quand le problème disparaît, et workflow en échec (mail de GitHub). **Revue** : issue ouverte une fois, fermée par un humain. Que faire : `docs/exploitation.md`.
 - `benchmark.yml` : à la demande (ou push hors `main` qui modifie le banc d'essai), banc d'essai Spark / DuckDB sur le runner Linux standard ; résultats en artefact.
 
 Pièges GitHub Actions à respecter :
@@ -205,7 +206,7 @@ Principe (16/12/2026) : l'école n'impose aucun outil. Chaque technologie se jus
 | 8 → 19 févr. | Restitution | appli, tableau de bord, gouvernance |
 | sem. du 8 mars | Présentation | résultats face au juge vivant |
 
-Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions tournent. **Chaque semaine d'instantané OFF manquée est perdue.** Une exécution planifiée que GitHub ne déclenche pas n'envoie aucune alerte : vérifier chaque semaine dans les Releases que la semaine en cours a son `off-YYYY-MM-DD`, et lancer `snapshot_off.yml` à la main sinon.
+Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions tournent. **Chaque semaine d'instantané OFF manquée est perdue.** Une exécution planifiée que GitHub ne déclenche pas n'envoie aucune alerte : depuis le 16/12/2026, `sante.yml` vérifie l'instantané de la semaine dès le mercredi et ouvre une issue (voir `docs/exploitation.md`). Si `sante.yml` lui-même ne tourne plus, plus rien ne prévient : jeter un œil chaque semaine à la dernière ligne de `data/sante/indicateurs.jsonl`.
 
 ## 10. Structure du dépôt (cible)
 
@@ -260,7 +261,7 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 - [x] Identifiant exact du jeu de données de l'API RappelConso V2 : `rappelconso-v2-gtin-espaces` (voir §3).
 - [ ] Pagination de l'API RappelConso V2 pour la collecte horaire (curseur sur `date_publication` ?).
 - [x] Taille réelle du Parquet hebdomadaire OFF une fois les colonnes réduites : 144 Mo (export du 19/11/2026).
-- [ ] Fiches retirées de RappelConso : les repérer (comparaison périodique avec l'API) et décider comment le modèle les traite.
+- [ ] Fiches retirées et republiées de RappelConso : repérées par `sante.yml` depuis le 16/12/2026 ; reste à décider dans le protocole comment le modèle les traite (proposition : dater un rappel republié par sa première publication).
 - [x] Licence du code : MIT, « Les contributeurs de Ricochet » (07/12/2026). Les données gardent leurs licences (`DATA_LICENSE.md`).
 - [x] Grille d'évaluation de l'école : il n'y en a pas, aucun outil n'est imposé (16/12/2026). Les technologies se choisissent sur nos besoins et nos ressources.
 - [ ] RAM et OS de chaque portable, pour calibrer le mode léger.

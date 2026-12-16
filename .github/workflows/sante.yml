@@ -1,0 +1,56 @@
+name: Santé
+
+# Contrôle quotidien de la chaîne (src/rappels/sante.py) : indicateurs, issues « [santé] », historique.
+# Échoue s'il y a une alerte, pour que GitHub prévienne par mail. Que faire : docs/exploitation.md.
+on:
+  schedule:
+    - cron: "41 6,18 * * *" # deux fois par jour : GitHub saute parfois des exécutions planifiées
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+concurrency:
+  group: sante
+  cancel-in-progress: false
+
+jobs:
+  sante:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Contrôles
+        id: bilan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: src # bibliothèque standard seule : rien à installer
+        run: python -m rappels.sante --issues --resume "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit de l'historique des indicateurs
+        run: |
+          git add data/sante
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "santé : indicateurs au $(date -u +%Y-%m-%dT%H:%MZ)"
+          for essai in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Échec en cas d'alerte
+        if: steps.bilan.outputs.alertes != '0'
+        run: |
+          echo "::error::${{ steps.bilan.outputs.alertes }} alerte(s) : voir le résumé et les issues [santé] (docs/exploitation.md)."
+          exit 1
