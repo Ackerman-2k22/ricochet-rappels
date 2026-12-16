@@ -220,7 +220,9 @@ def mesurer(cmd, env):
     t.join()
     if proc.returncode != 0:
         return {"echec": proc.returncode, "mur_s": mur}
-    return {**json.loads(sortie.strip().splitlines()[-1]), "mur_s": mur, "pic_rss_mo": pic / 1e6}
+    # Sous Windows, l'arrêt de Spark écrit encore des messages système après la ligne de résultat
+    resultat = next(lg for lg in reversed(sortie.splitlines()) if lg.startswith('{"tache_s"'))
+    return {**json.loads(resultat), "mur_s": mur, "pic_rss_mo": pic / 1e6}
 
 
 def campagne(a):

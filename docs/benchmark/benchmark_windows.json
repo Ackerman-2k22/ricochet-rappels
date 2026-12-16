@@ -1,0 +1,252 @@
+{
+  "machine": {
+    "processeur": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "coeurs_logiques": 16,
+    "ram_go": 16.9,
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.1",
+    "threads": 16,
+    "fichiers": [
+      "off_2026-11-23.parquet",
+      "off_2026-11-30.parquet",
+      "off_2026-12-07.parquet",
+      "off_2026-12-15.parquet"
+    ],
+    "duckdb": "2.0.1",
+    "pyspark": "4.3.0"
+  },
+  "resultats": [
+    {
+      "moteur": "duckdb",
+      "variante": "coeur",
+      "instantanes": 1,
+      "echecs": 0,
+      "essais": [
+        {
+          "tache_s": 1.0701953000025242,
+          "processus_s": 1.07021729999542,
+          "mur_s": 1.4342144999973243,
+          "pic_rss_mo": 238.862336
+        },
+        {
+          "tache_s": 1.4073076999993646,
+          "processus_s": 1.4073264000035124,
+          "mur_s": 1.7930586000002222,
+          "pic_rss_mo": 252.940288
+        },
+        {
+          "tache_s": 0.9805378000019118,
+          "processus_s": 0.9807585000016843,
+          "mur_s": 1.3352511000048253,
+          "pic_rss_mo": 266.043392
+        }
+      ],
+      "tache_s_mediane": 1.0701953000025242,
+      "processus_s_mediane": 1.07021729999542,
+      "mur_s_mediane": 1.4342144999973243,
+      "pic_rss_mo_mediane": 252.940288,
+      "lignes": 223834,
+      "somme_controle": "2067429341304003199445253"
+    },
+    {
+      "moteur": "spark",
+      "variante": "coeur",
+      "instantanes": 1,
+      "echecs": 0,
+      "essais": [
+        {
+          "tache_s": 27.302965499999118,
+          "processus_s": 50.5089777999965,
+          "mur_s": 51.133196900002076,
+          "pic_rss_mo": 1422.860288
+        },
+        {
+          "tache_s": 30.3207098999992,
+          "processus_s": 56.30551109999942,
+          "mur_s": 57.04127309999603,
+          "pic_rss_mo": 1290.657792
+        },
+        {
+          "tache_s": 27.525026999996044,
+          "processus_s": 53.56888240000262,
+          "mur_s": 54.501738099999784,
+          "pic_rss_mo": 1358.286848
+        }
+      ],
+      "tache_s_mediane": 27.525026999996044,
+      "processus_s_mediane": 53.56888240000262,
+      "mur_s_mediane": 54.501738099999784,
+      "pic_rss_mo_mediane": 1358.286848,
+      "lignes": 223834,
+      "somme_controle": "2067429341304003199445253"
+    },
+    {
+      "moteur": "duckdb",
+      "variante": "complet",
+      "instantanes": 1,
+      "echecs": 0,
+      "essais": [
+        {
+          "tache_s": 4.383120400001644,
+          "processus_s": 4.3831394000008,
+          "mur_s": 4.915168300001824,
+          "pic_rss_mo": 331.132928
+        },
+        {
+          "tache_s": 4.375883699998667,
+          "processus_s": 4.375906799999939,
+          "mur_s": 4.82137060000241,
+          "pic_rss_mo": 322.424832
+        },
+        {
+          "tache_s": 4.16147600000113,
+          "processus_s": 4.161495199994533,
+          "mur_s": 4.5279759999975795,
+          "pic_rss_mo": 338.886656
+        }
+      ],
+      "tache_s_mediane": 4.375883699998667,
+      "processus_s_mediane": 4.375906799999939,
+      "mur_s_mediane": 4.82137060000241,
+      "pic_rss_mo_mediane": 331.132928,
+      "lignes": 68217,
+      "somme_controle": "629498847143703652101567"
+    },
+    {
+      "moteur": "spark",
+      "variante": "complet",
+      "instantanes": 1,
+      "echecs": 3,
+      "essais": [
+        {
+          "echec": 1,
+          "mur_s": 89.56586729999981
+        },
+        {
+          "echec": 1,
+          "mur_s": 69.35098180000205
+        },
+        {
+          "echec": 1,
+          "mur_s": 53.23296449999907
+        }
+      ]
+    },
+    {
+      "moteur": "duckdb",
+      "variante": "coeur",
+      "instantanes": 4,
+      "echecs": 0,
+      "essais": [
+        {
+          "tache_s": 2.7010969999973895,
+          "processus_s": 2.7011155000000144,
+          "mur_s": 3.000537100000656,
+          "pic_rss_mo": 516.534272
+        },
+        {
+          "tache_s": 2.5790434000009554,
+          "processus_s": 2.579062900003919,
+          "mur_s": 2.8574814000021433,
+          "pic_rss_mo": 536.551424
+        },
+        {
+          "tache_s": 2.6128687000018544,
+          "processus_s": 2.612887799994496,
+          "mur_s": 2.9254817999972147,
+          "pic_rss_mo": 542.810112
+        }
+      ],
+      "tache_s_mediane": 2.6128687000018544,
+      "processus_s_mediane": 2.612887799994496,
+      "mur_s_mediane": 2.9254817999972147,
+      "pic_rss_mo_mediane": 536.551424,
+      "lignes": 892469,
+      "somme_controle": "8232032906748008650525804"
+    },
+    {
+      "moteur": "spark",
+      "variante": "coeur",
+      "instantanes": 4,
+      "echecs": 0,
+      "essais": [
+        {
+          "tache_s": 36.157022700004745,
+          "processus_s": 62.009470100005274,
+          "mur_s": 62.75912499999686,
+          "pic_rss_mo": 1636.7616
+        },
+        {
+          "tache_s": 35.08293589999812,
+          "processus_s": 60.32552730000316,
+          "mur_s": 61.0610480999967,
+          "pic_rss_mo": 1719.967744
+        },
+        {
+          "tache_s": 33.418443199996545,
+          "processus_s": 59.555219699999725,
+          "mur_s": 60.3368816000002,
+          "pic_rss_mo": 2083.10272
+        }
+      ],
+      "tache_s_mediane": 35.08293589999812,
+      "processus_s_mediane": 60.32552730000316,
+      "mur_s_mediane": 61.0610480999967,
+      "pic_rss_mo_mediane": 1719.967744,
+      "lignes": 892469,
+      "somme_controle": "8232032906748008650525804"
+    },
+    {
+      "moteur": "duckdb",
+      "variante": "complet",
+      "instantanes": 4,
+      "echecs": 0,
+      "essais": [
+        {
+          "tache_s": 14.046651200005726,
+          "processus_s": 14.046673400000145,
+          "mur_s": 14.50171070000215,
+          "pic_rss_mo": 564.453376
+        },
+        {
+          "tache_s": 12.895008600004076,
+          "processus_s": 12.895028899998579,
+          "mur_s": 13.235704999999143,
+          "pic_rss_mo": 558.030848
+        },
+        {
+          "tache_s": 12.929121000001032,
+          "processus_s": 12.929138799998327,
+          "mur_s": 13.246266599999217,
+          "pic_rss_mo": 570.9824
+        }
+      ],
+      "tache_s_mediane": 12.929121000001032,
+      "processus_s_mediane": 12.929138799998327,
+      "mur_s_mediane": 13.246266599999217,
+      "pic_rss_mo_mediane": 564.453376,
+      "lignes": 272557,
+      "somme_controle": "2514247498764550282275446"
+    },
+    {
+      "moteur": "spark",
+      "variante": "complet",
+      "instantanes": 4,
+      "echecs": 3,
+      "essais": [
+        {
+          "echec": 1,
+          "mur_s": 96.06879579999804
+        },
+        {
+          "echec": 1,
+          "mur_s": 98.04076319999876
+        },
+        {
+          "echec": 1,
+          "mur_s": 90.43561980000231
+        }
+      ]
+    }
+  ]
+}

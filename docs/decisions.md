@@ -3,6 +3,16 @@
 Une entrée par décision, datée, la plus récente en haut. Une décision qui change est corrigée par une
 nouvelle entrée, jamais effacée.
 
+## 2026-12-16 — Spark écarté de la normalisation de l'historique OFF
+
+- **Décision** : application de la règle fixée dans CLAUDE.md §5 (« on garde Spark seulement s'il gagne ou s'il
+  est exigé par la grille »). Spark ne gagne pas : DuckDB reste le moteur unique.
+- **Mesures** (`docs/benchmark_spark_duckdb.md`) : même tâche, résultats identiques. Sur le runner Linux de GitHub
+  Actions, 4 instantanés : DuckDB 2,9 s et 316 Mo, Spark 16,6 s et 3,7 Go. Sur un portable Windows de l'équipe,
+  Spark échoue 3 fois sur 3 sur la tâche complète.
+- **Réserve** : la grille de l'école n'est pas encore connue. Si elle impose Spark, il sera utilisé sous Linux,
+  comme démonstration.
+
 ## 2026-12-07 — Groupes de marques Splink dans la comparaison des marques
 
 - **Décision** : `meme_marque` considère comme une même marque deux noms regroupés par Splink
