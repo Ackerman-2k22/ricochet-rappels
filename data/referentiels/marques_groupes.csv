@@ -1,5 +1,6 @@
 cle,groupe
 300laitiersbio,300laitiersbio
+les300laitiers,300laitiersbio
 les300laitiersbio,300laitiersbio
 activiayoghurtflavours,activiayoghurtfruits
 activiayoghurtfruits,activiayoghurtfruits
@@ -57,8 +58,6 @@ auchanbaby,auchanbaby
 auchanbabybio,auchanbaby
 auchanletraiteur,auchantraiteur
 auchantraiteur,auchantraiteur
-aucoeurdenosfermes,aucoeurdenosfermes
-aucoeurdenosvillages,aucoeurdenosfermes
 aucoeurdupaysvert,aucurdupaysvert
 aucurdupaysvert,aucurdupaysvert
 aujambondebourgogne,aujambondebourgogne
@@ -124,6 +123,8 @@ boucheriesandre,boucherieandre
 boucheriesaintclement,boucheriestclement
 boucheriestclement,boucheriestclement
 boucheriestclementaldi,boucheriestclement
+boucheriejeanroze,boucherjeanroze
+boucherjeanroze,boucherjeanroze
 bourgainetfils,bourgainfils
 bourgainetfilsetgrandfrais,bourgainfils
 bourgainfils,bourgainfils
@@ -142,6 +143,8 @@ campagnedefrance,campagnedefrance
 campagnedefrancelacooperativelaitiere,campagnedefrance
 campagniedesaumon,campagniedesaumon
 compagniedusaumon,campagniedesaumon
+campofriofoodgroup,campofriofoodgroup
+campofriofoodgroupsau,campofriofoodgroup
 candiacandiagrandlait,candiagrandlait
 candiagrandlait,candiagrandlait
 capipontain,capipontain
@@ -348,6 +351,7 @@ dugoutetcesttout,dugoutcesttout
 eleveurdelouest,eleveurdelouest
 leseleveursdelouest,eleveurdelouest
 eleveursdebretagne,eleveursdebretagne
+leeleveursjebretagne,eleveursdebretagne
 leseleveursdebretagne,eleveursdebretagne
 ellaskitchen,ellaskitchen
 ellaskitchenbrandslimited,ellaskitchen
@@ -393,6 +397,8 @@ fermedelagauteraie,fermedelagautraie
 fermedelagautraie,fermedelagautraie
 fermedelagrandedennerie,fermedelagrandedennerie
 fermedelagrandedennerie16320blanzaguet,fermedelagrandedennerie
+fermedelamarque,fermedelamarque
+lafermedelamarque,fermedelamarque
 fermedelavieilleabbaye,fermedelavieilleabbaye
 lafermedelavieilleabbaye,fermedelavieilleabbaye
 fermedeloraille,fermedeloraille
@@ -683,8 +689,6 @@ laiteriedesfayes,laiteriedesfayes
 laiterielesfayes,laiteriedesfayes
 laiteriegirard,laiteriegirard
 laiteriegirardmaurice,laiteriegirard
-laiteriehtriballat,laiteriehtriballat
-laiterietriballath,laiteriehtriballat
 laiterierians,laiterierians
 lalaiterierians,laiterierians
 laiteriedesainthilairedebriouze,laiteriesainthilaire
@@ -692,6 +696,9 @@ laiteriesainthilaire,laiteriesainthilaire
 laiteriedesaintmalo,laiteriestmalo
 laiteriedestmalo,laiteriestmalo
 laiteriestmalo,laiteriestmalo
+laiteriehtriballat,laiterietriballat
+laiterietriballat,laiterietriballat
+laiterietriballath,laiterietriballat
 laiteriecooperativevernueilentouraine,laiterieverneuil
 laiteriedeverneuil,laiterieverneuil
 laiterieverneuil,laiterieverneuil
@@ -934,6 +941,8 @@ nestlelindhals,nestlelindahls
 nestlenestleptitsouper,nestleptitsouper
 nestleptitgourmand,nestleptitsouper
 nestleptitsouper,nestleptitsouper
+nicoviande,nicoviande
+novoviande,nicoviande
 nosr2gionsontdutalent,nosregionsdesavoie
 nosregionsdesavoie,nosregionsdesavoie
 nosregionsontdutalent,nosregionsdesavoie
@@ -950,6 +959,8 @@ orientalviandes,orientalviande
 loriginedugout,originedugout
 odgoriginedugout,originedugout
 originedugout,originedugout
+otera,otera
+oteraa,otera
 lepanachedeslandes,panachedeslandes
 panachedeslandes,panachedeslandes
 panachedeslandes40180hinx,panachedeslandes
@@ -965,6 +976,8 @@ pastadilorenzo,pastalorenzo
 pastalorenzo,pastalorenzo
 patrimoinegourmand,patrimoinegourmand
 patrimoinegourmandcora,patrimoinegourmand
+paturagedesmontsdulyonnais,paturagedesmontsdulyonnais
+paturagesdesmontsdulyonnais,paturagedesmontsdulyonnais
 pauletlouise,paullouise
 paullouise,paullouise
 paysanbreton,paysanbreton
@@ -1002,8 +1015,8 @@ petitsfilousyab,petitsfilous
 petityoplait,petityoplait
 petityoplait0,petityoplait
 petityoplaitstd,petityoplait
-ipharedeckmuhl,pharedeckmuhl
 pharedeckmuhl,pharedeckmuhl
+pharedeckmuhlbretagne,pharedeckmuhl
 lepiedangloys,piedangloys
 piedangloys,piedangloys
 cpierreclot,pierrecot
@@ -1054,6 +1067,7 @@ produitdeterroir,produitdeterroir
 produitduterroir,produitdeterroir
 leptitbio,ptitbio
 ptitbio,ptitbio
+leptitnormand,ptitbrasse
 ptitbrasse,ptitbrasse
 ptitgourmand,ptitbrasse
 ptitonctueux,ptitbrasse
@@ -1100,6 +1114,7 @@ rochesblanches,rochesblanches
 lmrodolphelemeunier,rodolphelemeunier
 rodolphelemeunier,rodolphelemeunier
 roidetrefle,roidetrefle
+roidetreple,roidetrefle
 roldetrefle,roidetrefle
 rondedesmers,rondedesmers
 rondedesmersbiovillage,rondedesmers
@@ -1156,6 +1171,7 @@ saveurdesmauges,saveurdesmauges
 saveursdesmauges,saveurdesmauges
 saveurenor,saveurenor
 saveurorhautdefrance,saveurenor
+saveursenor,saveurenor
 saveuretpassion,saveurpassion
 saveurpassion,saveurpassion
 saveurs,saveurs
@@ -1165,11 +1181,15 @@ saveuru,saveurs
 usaveurs,saveurs
 auxsaveursdardennes,saveursdardennes
 saveursdardennes,saveursdardennes
+saveursdebaindebretagne,saveursdebaindebretagne
+saveursdebainsdebretagne,saveursdebaindebretagne
 saveurdenosregions,saveursdesregions
 saveurdenosregionslidl,saveursdesregions
 saveursdenosregions,saveursdesregions
 saveursdenosregionslidl,saveursdesregions
 saveursdesregions,saveursdesregions
+saveurstraditiondumidi,saveurstraditiondumidi
+saveurstraditionsdumidi,saveurstraditiondumidi
 sbdtraiteur,sbdtraiteur
 sdbtraiteur,sbdtraiteur
 lesechoirdesalpes,sechoirdesalpes
@@ -1283,13 +1303,16 @@ letuyedemesandans,tuyedemesandans
 tuyedemesandans,tuyedemesandans
 tygwen,tygwen
 tygwenn,tygwen
+oeufsdenosregions,udenosregions
+udenosregions,udenosregions
+ufsdenosregions,udenosregions
+aucoeurdenosfermes,ufdenosvillages
+aucoeurdenosvillages,ufdenosvillages
 loeufdenosvillages,ufdenosvillages
 lufdenosvillages,ufdenosvillages
 oeufdenosvillages,ufdenosvillages
 oeufdenosvillagesodnv,ufdenosvillages
 ufdenosvillages,ufdenosvillages
-oeufsdenosregions,ufsdenosregions
-ufsdenosregions,ufsdenosregions
 umuntagnolughisonifiordicorsicapetirosso,umuntagnolughisonifiordicorsicapetirosso
 umuntagnolughisonifiordicorsicapetirossofiumorbufleurdelavapetitrenoso,umuntagnolughisonifiordicorsicapetirosso
 utoutpetits,utoutpetits
@@ -1302,8 +1325,9 @@ laviedechateau,viedechateau
 viedechateau,viedechateau
 levieuxpane,vieuxpane
 vieuxpane,vieuxpane
-vitalbioetlesrecettesdebertrand,vitalbiolesrecettesdebertrand
-vitalbiolesrecettesdebertrand,vitalbiolesrecettesdebertrand
+vitalbio,vitalbio
+vitalbioetlesrecettesdebertrand,vitalbio
+vitalbiolesrecettesdebertrand,vitalbio
 volaillefrancais,volaillefrancais
 volaillefrancaise,volaillefrancais
 vraibon,vraibon
