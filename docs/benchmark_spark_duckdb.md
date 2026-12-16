@@ -1,7 +1,8 @@
 # Banc d'essai Spark contre DuckDB
 
 Mesuré le 16/12/2026. Règle fixée à l'avance (CLAUDE.md §5) : **on garde Spark seulement s'il gagne, ou s'il est
-exigé par la grille d'évaluation de l'école.**
+exigé par la grille d'évaluation de l'école.** L'école n'impose aucune grille ni aucun outil (précisé le
+16/12/2026) : le choix se fait uniquement sur nos besoins et nos ressources.
 
 ## Résultat en bref
 
@@ -13,7 +14,7 @@ Sur la tâche que CLAUDE.md réservait à Spark (normaliser l'historique Open Fo
   - **316 Mo contre 3,7 Go** de mémoire au pic (12 fois moins) ;
 - **portable Windows de l'équipe** : la tâche complète **échoue 3 fois sur 3 avec Spark** ; DuckDB la réussit.
 
-Selon la règle, **Spark est écarté** pour ce traitement, sauf si la grille de l'école l'exige (question encore ouverte).
+Selon la règle, **Spark est écarté** pour ce traitement. L'école n'imposant pas d'outil, la décision est définitive.
 
 ## La tâche, identique dans les deux moteurs
 
@@ -118,8 +119,8 @@ Intel Core i7-13620H, 16 threads, 16,9 Go, Windows 11, Python 3.13.
 
 - **Spark est écarté** de la normalisation de l'historique OFF : il ne gagne ni en temps, ni en mémoire, ni en
   robustesse sur nos portables. DuckDB (et dbt-duckdb pour la couche silver) reste le moteur unique.
-- **Si la grille de l'école exige Spark**, il faudra l'utiliser sous Linux (GitHub Actions ou conteneur Docker),
-  jamais sur les portables Windows, et le présenter comme démonstration plutôt que comme moteur de production.
+- **Aucune exigence extérieure ne le fait revenir** : l'école n'impose pas d'outil. Si le projet devait un jour
+  dépasser une machine, il faudrait refaire le banc d'essai à ce volume ; sous Linux, jamais sur les portables Windows.
 - Le script et le workflow restent dans le dépôt : le banc d'essai peut être relancé à tout moment, par exemple
   quand l'historique aura grossi.
 

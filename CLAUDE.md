@@ -134,17 +134,19 @@ Pièges GitHub Actions à respecter :
 - Contrôle du 07/12/2026 face au rapport officiel de faisabilité : 14 218 fiches contre 14 216 (les 2 fiches retirées de l'API), 4 884 avec estampille FR contre 4 883, 375 écrites sans FR dans les deux.
 
 ### Outils écartés : ne pas les réintroduire sans décision d'équipe
+Principe (16/12/2026) : l'école n'impose aucun outil. Chaque technologie se justifie par nos besoins et nos ressources (0 €, 3 portables, GitHub Actions) ; un outil lourd doit prouver ce qu'il apporte.
 - **MinIO** : la version communautaire n'est plus distribuée ni maintenue depuis fin 2025, et son dépôt est archivé.
 - **PostgreSQL** : DuckDB suffit pour la couche gold.
 - **Kafka** : 5 à 6 rappels par jour ne justifient pas de streaming.
 - **Neo4j** : le graphe tient en tables DuckDB.
 - **Great Expectations** : les tests dbt suffisent.
+- **Spark** : perd le banc d'essai face à DuckDB (voir ci-dessous et `docs/benchmark_spark_duckdb.md`).
 
-**Spark : écarté le 16/12/2026** par le banc d'essai prévu (`docs/benchmark_spark_duckdb.md`), selon la règle « on garde Spark seulement s'il gagne ou s'il est exigé par la grille ».
+**Spark : écarté le 16/12/2026** par le banc d'essai prévu (`docs/benchmark_spark_duckdb.md`), selon la règle « on garde Spark seulement s'il gagne ou s'il est exigé par la grille ». Il ne gagne pas, et l'école n'impose aucun outil : la décision est définitive.
 - Tâche : normalisation de l'historique OFF (4 instantanés, 19,8 M lignes lues), mêmes UDF Python dans les deux moteurs, résultats identiques (sommes de contrôle).
 - Runner Linux de GitHub Actions : DuckDB 2,9 s contre 16,6 s pour Spark (démarrage compris), 316 Mo contre 3,7 Go de mémoire au pic.
 - Portable Windows : Spark échoue 3 fois sur 3 sur la tâche complète (workers Python qui plantent dès qu'une UDF est suivie d'un dédoublonnage et d'une écriture).
-- Si la grille exige Spark : l'utiliser sous Linux (Actions ou Docker), jamais sur les portables Windows. Relancer le banc : workflow `benchmark.yml` ou `scripts/benchmark_spark_duckdb.py`.
+- Relancer le banc si le volume change d'ordre de grandeur : workflow `benchmark.yml` ou `scripts/benchmark_spark_duckdb.py`, sous Linux, jamais sur les portables Windows.
 - Piège : une configuration Hadoop locale (`HADOOP_HOME`) peut faire de HDFS le système de fichiers par défaut ; forcer `spark.hadoop.fs.defaultFS=file:///`.
 
 ## 6. Modèle et protocole d'évaluation
@@ -258,6 +260,6 @@ Entre les blocs (périodes en entreprise), seuls les workflows GitHub Actions to
 - [x] Taille réelle du Parquet hebdomadaire OFF une fois les colonnes réduites : 144 Mo (export du 19/11/2026).
 - [ ] Fiches retirées de RappelConso : les repérer (comparaison périodique avec l'API) et décider comment le modèle les traite.
 - [x] Licence du code : MIT, « Les contributeurs de Ricochet » (07/12/2026). Les données gardent leurs licences (`DATA_LICENSE.md`).
-- [ ] Grille d'évaluation de l'école : outils imposés (Spark ? cloud ?) ? Depuis le 16/12/2026, c'est la seule raison qui pourrait faire revenir Spark.
+- [x] Grille d'évaluation de l'école : il n'y en a pas, aucun outil n'est imposé (16/12/2026). Les technologies se choisissent sur nos besoins et nos ressources.
 - [ ] RAM et OS de chaque portable, pour calibrer le mode léger.
 - [ ] Entretien avec un professionnel de la qualité, pour chiffrer le coût d'un jour d'exposition.
