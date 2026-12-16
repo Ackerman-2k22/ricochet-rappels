@@ -75,6 +75,8 @@ Une même usine s'écrit de plusieurs façons : `FR 71.158.001 CE`, `fr-71-158-0
   - Mesure du 07/12/2026 : 582 groupes (1 322 clés). Contrôle à la main de 40 groupes au hasard : 39 corrects. Erreurs connues : mots génériques partagés (`pasta di angelo` / `pasta di lorenzo`). Non regroupé : `etal du volailler` / `l'état du volaillier` (une faute dans chaque mot).
   - Effet sur les listes (instantané du 30/11) : 674 lignes « à surveiller » en moins, 33 fiches qui n'étaient reliées qu'à cause d'une faute de frappe (`metzger-muller` / `Metzger Mueller`, `häagen-dazs` / `HÄÄGENE-DAZS`).
   - À relancer après chaque nouvel instantané OFF qui apporte des marques ; la relance n'est pas encore automatisée.
+  - Mise à jour du 16/12/2026 sur 4 instantanés (23/11 → 15/12) : 7 778 clés, 589 groupes (1 346 clés). Contrôle à la main des 17 groupes nouveaux ou modifiés : 15 corrects, 1 faux (cinq marques « P'tit … » distinctes fusionnées : `leptitnormand`, `ptitbrasse`, `ptitgourmand`, `ptitonctueux`, `ptitsouper`), 1 douteux (`nicoviande` / `novoviande`). Effet sur les listes « à surveiller » : aucun.
+  - Résultat reproductible depuis le 16/12/2026 : graine fixe pour l'échantillonnage des u, et forme écrite représentative de chaque clé choisie sans dépendre de l'ordre de lecture (avant, deux lancements pouvaient donner 1 à 2 groupes de différence).
 - Hors périmètre : un fournisseur d'ingrédient commun à plusieurs usines (cas Danone et lait infantile). On relie par **l'usine de fabrication** uniquement.
 
 ## 5. Architecture et environnement

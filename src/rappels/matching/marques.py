@@ -24,6 +24,9 @@ from rappels.marques import mots_marques
 # au-dessus de 0,8, presque uniquement la même marque ; entre 0,7 et 0,8, des erreurs nettes
 # (« madameflavour » / « madameloik », « laiteriecollet » / « laiteriedesavoie »).
 SEUIL = 0.8
+# Graine fixe pour l'échantillonnage des u : deux lancements sur les mêmes données donnent les mêmes groupes
+# (voir aussi le choix de la forme représentative dans fiches_marques).
+GRAINE = 2026
 
 
 def fiches_marques(base):
@@ -41,7 +44,12 @@ def fiches_marques(base):
         for cle, mots in mots_marques(texte).items():
             m = marques.setdefault(cle, {"cle": cle, "mots": mots, "usines": set()})
             m["usines"].add(usine)
-    df = pd.DataFrame(marques.values())
+            # Une même clé s'écrit de plusieurs façons (« L'état du… », « Letat du… ») et DuckDB ne rend pas
+            # les lignes dans un ordre fixe : on garde la forme la plus découpée, puis la première par ordre
+            # alphabétique, pour que deux lancements donnent les mêmes groupes.
+            if (-len(mots), mots) < (-len(m["mots"]), m["mots"]):
+                m["mots"] = mots
+    df = pd.DataFrame(marques.values()).sort_values("cle", ignore_index=True)
     df["usines"] = df["usines"].map(sorted)
     df["cle_courte"] = df["mots"].map("".join)
     df["debut"] = df["cle_courte"].str[:4]
@@ -85,7 +93,7 @@ def regrouper(df, seuil=SEUIL):
     linker.training.estimate_probability_two_random_records_match(
         [block_on("cle_courte")], recall=0.6
     )
-    linker.training.estimate_u_using_random_sampling(max_pairs=2e6)
+    linker.training.estimate_u_using_random_sampling(max_pairs=2e6, seed=GRAINE)
     linker.training.estimate_parameters_using_expectation_maximisation(block_on("debut"))
     linker.training.estimate_parameters_using_expectation_maximisation(block_on("fin"))
     paires = linker.inference.predict(threshold_match_probability=0.5).as_pandas_dataframe()
