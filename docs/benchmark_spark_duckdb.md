@@ -62,7 +62,11 @@ Intel Xeon 6973P-C, 4 threads, 16,8 Go, Python 3.12. Exécution
 | 4 | complète | DuckDB | 2,8 | 2,9 | 316 | 272 557 | 0/3 |
 | 4 | complète | Spark | 11,2 | 16,6 | 3 746 | 272 557 | 0/3 |
 
-Écarts (Spark ÷ DuckDB) :
+Une seconde exécution le même jour ([49764144325](https://github.com/Ackerman-2k22/ricochet-rappels/actions/runs/49764144325))
+donne des temps plus longs, les runners partagés variant d'une exécution à l'autre, mais des écarts du même ordre :
+4,7 s contre 22,3 s (4 instantanés, tâche complète, démarrage compris) et 308 Mo contre 3,7 Go.
+
+Écarts (Spark ÷ DuckDB), première exécution :
 
 | Instantanés | Variante | Tâche | Processus complet | Pic mémoire |
 |---|---|---|---|---|
