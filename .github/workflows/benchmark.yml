@@ -1,0 +1,48 @@
+name: Banc d'essai Spark / DuckDB
+
+# Même tâche, même runner (Linux standard, 4 vCPU, 16 Go) : voir scripts/benchmark_spark_duckdb.py
+# et docs/benchmark_spark_duckdb.md. Lancé à la main, ou par un push hors main qui modifie le banc.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - scripts/benchmark_spark_duckdb.py
+      - .github/workflows/benchmark.yml
+
+permissions:
+  contents: read
+
+jobs:
+  banc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - run: pip install -e ".[benchmark]"
+
+      - name: Les 4 derniers instantanés Open Food Facts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m rappels.collect.off_releases --derniers 4
+
+      - name: Campagne (3 répétitions, 1 et 4 instantanés)
+        run: python scripts/benchmark_spark_duckdb.py campagne --repetitions 3 --sortie benchmark_linux.json
+
+      - name: Tableau
+        run: python scripts/benchmark_spark_duckdb.py tableau benchmark_linux.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-linux
+          path: benchmark_linux.json
