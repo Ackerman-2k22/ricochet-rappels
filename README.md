@@ -30,6 +30,7 @@ Le code est sous [licence MIT](LICENSE).
 | `snapshot_off.yml` | deux tentatives par jour | publie dans les Releases un instantané réduit d'Open Food Facts en Parquet, un par semaine |
 | `faisabilite.yml` | à la demande | lance `scripts/test_faisabilite.py` sur les exports du jour |
 | `ci.yml` | à chaque push et PR | ruff et pytest |
+| `sante.yml` | deux fois par jour | contrôle la chaîne, ouvre des issues « [santé] », échoue en cas d'alerte (voir `docs/exploitation.md`) |
 
 ## Travailler en local
 
