@@ -2,7 +2,8 @@
 
 from datetime import UTC, date, datetime
 
-from rappels.sante import bilan, indicateurs, semaines_sans_instantane
+from rappels import sante
+from rappels.sante import MARQUEUR_ELEMENTS, Probleme, bilan, indicateurs, semaines_sans_instantane
 
 MAINTENANT = datetime(2026, 12, 16, 8, 0, tzinfo=UTC)  # un mercredi
 GITHUB_OK = {"workflows_inactifs": [], "derniere_collecte_utc": "2026-12-16T01:10:00+00:00", "ci_main": "success"}  # fmt: skip
@@ -14,8 +15,17 @@ def fiche(numero, publication, collecte=None, version=1, **champs):
             "_collecte_utc": collecte or publication, "categorie_produit": "alimentation", **champs}  # fmt: skip
 
 
-def calcul(bronze_fiches, api, github=GITHUB_OK, instantanes=INSTANTANES, sans_liste=()):
+# Rappel alimentaire récent (12 h) ajouté à l'API, pour que seule la règle testée se déclenche
+TEMOIN = fiche(
+    "2026-12-0199", "2026-12-15T20:00:00+00:00", marque_produit="témoin", libelle="témoin"
+)
+
+
+def calcul(
+    bronze_fiches, api, github=GITHUB_OK, instantanes=INSTANTANES, sans_liste=(), temoin=True
+):
     bronze = {(f["numero_fiche"], f["numero_version"]): f for f in bronze_fiches}
+    api = [*api, TEMOIN] if temoin else api
     ind = indicateurs(bronze, api, list(sans_liste), instantanes, github, MAINTENANT)
     return ind, {p.cle: p.gravite for p in bilan(ind, MAINTENANT.date())}
 
@@ -96,3 +106,103 @@ def test_retiree_hors_alimentation_ignoree():
     _, problemes = calcul([{**fiche("2026-10-0293", "2026-10-30T08:16:00+00:00"),
                             "categorie_produit": "hygiène-beauté"}], [])  # fmt: skip
     assert problemes == {}
+
+
+def test_aucun_rappel_alimentaire_depuis_4_jours():
+    # Cas réel : dernier rappel alimentaire le 14/12/2026, puis rien jusqu'au 21/12 hors autres catégories
+    alim = fiche("2026-12-0162", "2026-12-11T08:00:00+00:00")  # 5 jours avant MAINTENANT
+    autres = [{**fiche(f"2026-12-017{i}", "2026-12-14T16:30:00+00:00"), "categorie_produit": c}
+              for i, c in enumerate(["maison-habitat", "hygiène-beauté", "maison-habitat"])]  # fmt: skip
+    ind, problemes = calcul([alim, *autres], [alim, *autres], temoin=False)
+    assert ind["jours_sans_rappel_alimentaire"] == 5.0
+    assert ind["categories_depuis_dernier_rappel_alimentaire"] == [
+        "maison-habitat (2)",
+        "hygiène-beauté (1)",
+    ]
+    assert problemes == {"rappels-alimentaires-absents": "alerte"}
+
+
+def test_trois_jours_sans_rappel_alimentaire_normal():
+    alim = fiche("2026-12-0162", "2026-12-13T08:00:00+00:00")  # 3 jours : un long week-end
+    ind, problemes = calcul([alim], [alim], temoin=False)
+    assert ind["jours_sans_rappel_alimentaire"] == 3.0 and problemes == {}
+
+
+def test_categorie_alimentation_disparue():
+    # Si RappelConso renommait la catégorie, l'API n'aurait plus aucune fiche « alimentation »
+    f = {**fiche("2026-12-0101", "2026-12-15T09:00:00+00:00"), "categorie_produit": "aliments"}
+    ind, problemes = calcul([f], [f], temoin=False)
+    assert ind["jours_sans_rappel_alimentaire"] is None
+    assert ind["categories_depuis_dernier_rappel_alimentaire"] == ["aliments (1)"]
+    assert "rappels-alimentaires-absents" in problemes
+
+
+# ---------------------------------------------------------------- issues (API GitHub simulée)
+
+
+def faux_github(monkeypatch, issues, commentaires):
+    """Remplace api_github : issues et commentaires donnés, appels en écriture enregistrés."""
+    ecrits = []
+
+    def api(chemin, methode="GET", corps=None):
+        if methode != "GET":
+            ecrits.append((methode, chemin, corps))
+            return {}
+        if not chemin.endswith("page=1"):
+            return []
+        if chemin.startswith("/issues?state="):
+            etat = chemin.split("state=")[1].split("&")[0]
+            return [i for i in issues if i["state"] == etat]
+        numero = int(chemin.split("/")[2])
+        return commentaires.get(numero, [])
+
+    monkeypatch.setattr(sante, "api_github", api)
+    return ecrits
+
+
+def issue(numero, cle, etat="open", corps=""):
+    return {"number": numero, "title": f"[santé] {cle}", "state": etat,
+            "body": f"{corps}\n\n{sante.MARQUEUR.format(cle)}"}  # fmt: skip
+
+
+REPUB = ("2026-12-0015 → 2026-12-0115", "2026-12-0228 → 2026-12-0250")
+REPUBLICATIONS = Probleme("republications", "revue", "Republiées", "Détail.", REPUB)
+
+
+def test_issue_ouverte_avec_la_liste_des_cas(monkeypatch):
+    ecrits = faux_github(monkeypatch, [], {})
+    sante.synchroniser_issues([REPUBLICATIONS], MAINTENANT)
+    [(methode, chemin, corps)] = ecrits
+    assert (methode, chemin) == ("POST", "/issues")
+    assert all(f"- {e}" in corps["body"] for e in REPUB) and MARQUEUR_ELEMENTS in corps["body"]
+
+
+def test_issue_ancienne_recoit_la_liste_complete(monkeypatch):
+    # Cas réel : issue #13, ouverte le 16/12/2026 sans liste ; une 25e republication arrive le 23/12
+    ecrits = faux_github(monkeypatch, [issue(13, "republications", corps="24 fiche(s)…")], {})
+    sante.synchroniser_issues([REPUBLICATIONS], MAINTENANT)
+    [(methode, chemin, corps)] = ecrits
+    assert (methode, chemin) == ("POST", "/issues/13/comments")
+    assert corps["body"].startswith("Liste complète au 16/12/2026 (2 cas)")
+
+
+def test_issue_completee_avec_les_seuls_cas_nouveaux(monkeypatch):
+    deja = {13: [{"body": f"- {REPUB[0]}\n\n{MARQUEUR_ELEMENTS}"}]}
+    ecrits = faux_github(monkeypatch, [issue(13, "republications")], deja)
+    sante.synchroniser_issues([REPUBLICATIONS], MAINTENANT)
+    [(_, _, corps)] = ecrits
+    assert corps["body"].startswith("1 cas nouveau(x) depuis le dernier message (2 en tout)")
+    assert REPUB[1] in corps["body"] and REPUB[0] not in corps["body"]
+
+
+def test_rien_de_nouveau_rien_ecrit(monkeypatch):
+    deja = {13: [{"body": f"- {REPUB[0]}\n- {REPUB[1]}\n\n{MARQUEUR_ELEMENTS}"}]}
+    ecrits = faux_github(monkeypatch, [issue(13, "republications")], deja)
+    sante.synchroniser_issues([REPUBLICATIONS], MAINTENANT)
+    assert ecrits == []
+
+
+def test_revue_fermee_par_l_equipe_pas_completee(monkeypatch):
+    ecrits = faux_github(monkeypatch, [issue(13, "republications", etat="closed")], {})
+    sante.synchroniser_issues([REPUBLICATIONS], MAINTENANT)
+    assert ecrits == []
